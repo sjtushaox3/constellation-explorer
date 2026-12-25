@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-title: "Constellation & Tradeoff Lab"
+title: "Constellation Explorer"
 message: "If you use this interactive tool or the ITW'26 APSK preset in teaching or research, please cite the paper below."
 type: software
 authors:
   - given-names: Yujie
     family-names: Shao
-repository-code: "https://github.com/sjtushaox3/constellation-lab"
-url: "https://sjtushaox3.github.io/constellation-lab/"
+repository-code: "https://github.com/sjtushaox3/constellation-explorer"
+url: "https://sjtushaox3.github.io/constellation-explorer/"
 license: MIT
 keywords:
   - constellation shaping
