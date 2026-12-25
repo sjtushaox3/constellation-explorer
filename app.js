@@ -1,4 +1,4 @@
-/* Constellation & Tradeoff Lab — Interactive UI, HiDPI Canvas & EN/ZH i18n */
+/* Constellation Explorer — Interactive UI, HiDPI Canvas & EN/ZH i18n */
 (function () {
   "use strict";
 
@@ -6,7 +6,7 @@
 
   const I18N = {
     en: {
-      title: "Constellation Lab",
+      title: "Constellation Explorer",
       btnShare: "Share",
       btnReset: "Reset",
       famGaussian: "Gaussian",
@@ -66,7 +66,7 @@
       computeTagExact: "Exact",
     },
     zh: {
-      title: "星座实验室",
+      title: "星座探索器",
       btnShare: "分享",
       btnReset: "重置",
       famGaussian: "高斯",
