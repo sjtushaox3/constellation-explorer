@@ -1,10 +1,10 @@
-# Constellation & Tradeoff Lab
+# Constellation Explorer
 
 An interactive, **100% client-side** browser laboratory for exploring classical constellation families, probabilistic/geometric shaping, and communication–sensing tradeoffs under complex AWGN channels.
 
 No backend, no CDN dependencies, and **zero data upload**—open `index.html` directly or host on GitHub Pages.
 
-- **Live Demo**: https://sjtushaox3.github.io/constellation-lab/
+- **Live Demo**: https://sjtushaox3.github.io/constellation-explorer/
 - **Author Homepage**: https://sjtushaox3.github.io/tools/
 
 ## Features
