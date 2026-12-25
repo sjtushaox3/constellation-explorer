@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constellation &amp; Tradeoff Lab</title>
+  <meta name="description" content="Interactive browser-based constellation shaping and communication-sensing tradeoff laboratory. 100% client-side, zero upload." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8" stroke="#64748b" stroke-width="1.2" stroke-dasharray="2.5 2"/>
+            <circle cx="12" cy="4" r="2.2" fill="#38bdf8"/>
+            <circle cx="20" cy="12" r="2.2" fill="#38bdf8"/>
+            <circle cx="12" cy="20" r="2.2" fill="#38bdf8"/>
+            <circle cx="4" cy="12" r="2.2" fill="#38bdf8"/>
+            <circle cx="12" cy="12" r="2.8" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <h1 data-i18n="title">Constellation &amp; Tradeoff Lab</h1>
+          <p class="brand-sub" data-i18n="subtitle">Interactive AWGN &amp; constant-modulus / shaping explorer · 100% local in browser</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="badge-note" data-i18n="privacyBadge">Zero Upload · Local JS</span>
+        <button class="btn" id="btnShare" type="button" data-i18n="btnShare">Share URL</button>
+        <button class="btn" id="btnReset" type="button" data-i18n="btnReset">Reset</button>
+        <a class="btn" id="btnGitHub" href="https://github.com/sjtushaox3/constellation-lab" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <button class="btn btn-lang" id="btnLang" type="button" title="Switch language">中文</button>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <section class="card controls-card" aria-label="Controls">
+      <div class="control-row">
+        <span class="control-label" data-i18n="lblFamily">Family</span>
+        <div class="pill-group" id="familyGroup">
+          <button class="pill" data-family="psk" type="button">M-PSK</button>
+          <button class="pill" data-family="qam" type="button">M-QAM</button>
+          <button class="pill" data-family="apsk" type="button">Ring-APSK</button>
+          <button class="pill pill-featured" data-family="itw" type="button">ITW'26 APSK</button>
+          <button class="pill active" data-family="pcs" type="button">PCS-QAM</button>
+          <button class="pill" data-family="gaussian" type="button" data-i18n="famGaussian">Gaussian (Ref)</button>
+          <button class="pill pill-upload" id="btnUploadTrigger" type="button" data-i18n="btnUpload">Upload CSV</button>
+          <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" />
+        </div>
+
+        <div style="margin-left:auto; display:flex; align-items:center; gap:8px;">
+          <span class="control-label" style="margin:0;" data-i18n="lblOrder">Order M</span>
+          <select id="selectM" class="select-input" aria-label="Constellation size M">
+            <option value="4">4</option>
+            <option value="8">8</option>
+            <option value="16">16</option>
+            <option value="32">32</option>
+            <option value="64" selected>64</option>
+            <option value="128">128</option>
+            <option value="256">256</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-row sliders-row">
+        <div class="param-block">
+          <label for="sliderSnr" data-i18n="lblSnr">SNR (dB)</label>
+          <input type="range" id="sliderSnr" min="0" max="25" step="0.2" value="15" />
+          <span class="param-val" id="valSnr">15.0 dB</span>
+        </div>
+
+        <div class="param-block" id="blockNu">
+          <label for="sliderNu" data-i18n="lblNu">Shaping ν (MB)</label>
+          <input type="range" id="sliderNu" min="0" max="2.5" step="0.02" value="0.40" />
+          <span class="param-val" id="valNu">0.40</span>
+        </div>
+
+        <div class="param-block hidden" id="blockGamma">
+          <label for="sliderGamma" data-i18n="lblGamma">Ring exponent γ</label>
+          <input type="range" id="sliderGamma" min="0.08" max="2.10" step="0.02" value="0.85" />
+          <span class="param-val" id="valGamma">0.85</span>
+        </div>
+
+        <div class="param-block hidden" id="blockLayout" style="flex:0 1 auto; min-width:auto;">
+          <label for="selectLayout" data-i18n="lblRings">Rings</label>
+          <select id="selectLayout" class="select-input"></select>
+        </div>
+
+        <label class="toggle-chip hidden" id="blockTwist">
+          <input type="checkbox" id="chkTwist" checked />
+          <span data-i18n="lblTwist">Phase twist</span>
+        </label>
+
+        <div class="param-block hidden" id="blockPhase">
+          <label for="sliderPhase" data-i18n="lblPhase">Rotation φ₀</label>
+          <input type="range" id="sliderPhase" min="0" max="90" step="1" value="0" />
+          <span class="param-val" id="valPhase">0°</span>
+        </div>
+
+        <div class="param-block hidden" id="blockItwAlpha" style="flex:0 1 auto; min-width:auto;">
+          <label for="selectItwAlpha">α<sub>m</sub></label>
+          <select id="selectItwAlpha" class="select-input"></select>
+        </div>
+
+        <div class="param-block hidden" id="blockItwB">
+          <label for="sliderItwB">b</label>
+          <input type="range" id="sliderItwB" min="0" max="8" step="0.05" value="0" />
+          <span class="param-val" id="valItwB">0.00</span>
+        </div>
+
+        <div class="param-block hidden" id="blockItwC">
+          <label for="sliderItwC">c</label>
+          <input type="range" id="sliderItwC" min="0" max="2.35" step="0.05" value="0" />
+          <span class="param-val" id="valItwC">0.00</span>
+        </div>
+
+        <span class="itw-badge hidden" id="itwRingBadge"></span>
+
+        <label class="toggle-chip" id="blockNorm">
+          <input type="checkbox" id="chkNorm" checked />
+          <span data-i18n="lblNorm">Normalize E[|X|²] = 1</span>
+        </label>
+      </div>
+
+      <div class="status-msg hidden" id="statusMsg"></div>
+    </section>
+
+    <!-- Main 2-column stage -->
+    <main class="stage-grid">
+      <!-- Left: Constellation plane + Energy distribution -->
+      <section class="card panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="panelConst">Constellation Plane (I / Q)</h2>
+          <div class="panel-tools">
+            <label class="toggle-chip"><input type="checkbox" id="chkVoronoi" /> <span data-i18n="ovVoronoi">Voronoi</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="chkNoise" /> <span data-i18n="ovNoise">AWGN cloud</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="chkDmin" checked /> <span data-i18n="ovDmin">d_min pair</span></label>
+            <label class="toggle-chip"><input type="checkbox" id="chkRings" checked /> <span data-i18n="ovRings">Unit circle</span></label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="constDropZone">
+          <canvas id="constellationCanvas"></canvas>
+          <div class="drop-hint" data-i18n="dropHint">Drop CSV file (re, im [, prob]) here</div>
+        </div>
+
+        <div class="hist-wrap">
+          <div class="hist-head">
+            <span data-i18n="histTitle">Normalized Energy Distribution |X|² / E[|X|²]</span>
+            <label class="toggle-chip" style="padding:2px 8px; font-size:0.71rem;">
+              <input type="checkbox" id="chkExpEnv" checked />
+              <span data-i18n="ovExp">Exp(1) Gaussian ref</span>
+            </label>
+          </div>
+          <canvas id="histCanvas"></canvas>
+        </div>
+      </section>
+
+      <!-- Right: Tradeoff Canvas + Pinned Comparison -->
+      <section class="card panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="panelTradeoff">Rate &amp; Energy Tradeoff</h2>
+          <div class="seg-group" id="xAxisGroup">
+            <button class="seg-btn active" data-axis="var" type="button">Var(|X|²)</button>
+            <button class="seg-btn" data-axis="papr" type="button">PAPR (dB)</button>
+            <button class="seg-btn" data-axis="kurtosis" type="button">κ = E[|X|⁴]</button>
+            <button class="seg-btn" data-axis="snr" type="button">SNR (dB)</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="tradeoffCanvas"></canvas>
+        </div>
+
+        <div class="pins-box">
+          <div class="pins-head">
+            <span data-i18n="pinsTitle">Pinned Operating Points (click Pin to compare)</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm btn-primary" id="btnPin" type="button" data-i18n="btnPin">Pin Current</button>
+              <button class="btn btn-sm" id="btnClearPins" type="button" data-i18n="btnClearPins">Clear</button>
+            </div>
+          </div>
+          <div id="pinsContainer" style="font-size:0.78rem; color:var(--ink-soft);" data-i18n="pinsEmpty">
+            No pinned points yet. Pin M-PSK, M-QAM, PCS-QAM, or Ring-APSK configurations to compare side by side.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- KPI strip -->
+    <section class="kpi-grid" aria-label="Metrics">
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiMI">Mutual Info I(X;Y)</div>
+        <div class="kpi-value" id="kpiMI">—</div>
+        <div class="kpi-unit" data-i18n="unitBitsSym">bits/symbol</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiGap">Gap to Gaussian</div>
+        <div class="kpi-value" id="kpiGap">—</div>
+        <div class="kpi-unit" id="kpiGapSub">bits/symbol</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiH">Source Entropy H(X)</div>
+        <div class="kpi-value" id="kpiH">—</div>
+        <div class="kpi-unit" data-i18n="unitBitsSym">bits/symbol</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiDmin">Min Distance d_min</div>
+        <div class="kpi-value" id="kpiDmin">—</div>
+        <div class="kpi-unit" data-i18n="unitNorm">norm. Euclidean</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiVar">Energy Var(|X|²)</div>
+        <div class="kpi-value" id="kpiVar">—</div>
+        <div class="kpi-unit" data-i18n="unitVarNote">0 = const. modulus</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiKappa">Kurtosis κ = E[|X|⁴]</div>
+        <div class="kpi-value" id="kpiKappa">—</div>
+        <div class="kpi-unit" data-i18n="unitKappaNote">2 = complex Gauss.</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiPAPR">PAPR</div>
+        <div class="kpi-value" id="kpiPAPR">—</div>
+        <div class="kpi-unit">dB</div>
+      </div>
+      <div class="kpi-tile">
+        <div class="kpi-name" data-i18n="kpiPower">Avg. Power E[|X|²]</div>
+        <div class="kpi-value" id="kpiPower">—</div>
+        <div class="kpi-unit" data-i18n="unitPower">linear</div>
+      </div>
+    </section>
+
+    <!-- Export bar -->
+    <section class="card export-bar">
+      <div style="font-size:0.84rem; font-weight:700;" data-i18n="exportLabel">Export Current Figure &amp; Code</div>
+      <div class="export-actions">
+        <button class="btn" id="btnExpSVG" type="button" data-i18n="btnExpSVG">Constellation SVG</button>
+        <button class="btn" id="btnExpTikZ" type="button" data-i18n="btnExpTikZ">LaTeX / TikZ</button>
+        <button class="btn" id="btnExpPy" type="button" data-i18n="btnExpPy">Matplotlib (.py)</button>
+        <button class="btn" id="btnExpCSV" type="button" data-i18n="btnExpCSV">Download CSV</button>
+      </div>
+    </section>
+
+    <!-- Paper Reference & Citation -->
+    <section class="card cite-card" aria-label="Paper Reference">
+      <div class="cite-body">
+        <div data-i18n="citeHeading"><strong>Reference Design (ITW'26 APSK):</strong></div>
+        <div>
+          Y. Shao, M. Qiu, M.-C. Lee, Y.-C. Huang, and J. Yuan,
+          <em>“Design of APSK Constellations Approaching the Communication-Sensing Pareto Boundary for ISAC,”</em>
+          2026 IEEE Information Theory Workshop (ITW) ·
+          <a href="https://arxiv.org/abs/2605.25047" target="_blank" rel="noopener noreferrer">arXiv:2605.25047</a> ·
+          <a href="https://sjtushaox3.github.io/files/ITW2026Pre.pdf" target="_blank" rel="noopener noreferrer" data-i18n="citeSlides">Slides</a>
+        </div>
+      </div>
+      <div class="cite-actions">
+        <button class="btn btn-sm" id="btnPresetITW" type="button" data-i18n="btnPresetITW">Try Slide 16 (16-APSK)</button>
+        <button class="btn btn-sm btn-primary" id="btnCopyBib" type="button" data-i18n="btnCopyBib">Copy BibTeX</button>
+      </div>
+    </section>
+
+    <!-- Formulas & Notes -->
+    <details class="card notes-card">
+      <summary data-i18n="notesSummary">Model, Formulas &amp; Numerical Method</summary>
+      <div class="notes-grid">
+        <div>
+          <h4 data-i18n="noteModelTitle">Channel &amp; Mutual Information</h4>
+          <p data-i18n="noteModelBody">
+            Complex AWGN channel: <span class="formula-inline">Y = X + Z</span>, with
+            <span class="formula-inline">Z ~ CN(0, N₀)</span> and
+            <span class="formula-inline">N₀ = E[|X|²] / SNR</span>.
+            For <i>M</i> ≤ 64, <span class="formula-inline">I(X;Y)</span> is evaluated using 2D tensor-product Gauss–Hermite quadrature (11×11 nodes for single-point readout, 7×7 for sweep curves). For <i>M</i> &gt; 64, reproducible fixed-seed Monte Carlo is used for smooth real-time interaction.
+          </p>
+        </div>
+        <div>
+          <h4 data-i18n="noteShapingTitle">Shaping &amp; Energy Metrics</h4>
+          <p data-i18n="noteShapingBody">
+            <b>PCS-QAM</b> uses Maxwell–Boltzmann weights <span class="formula-inline">pᵢ ∝ exp(−ν|xᵢ|²/E₀)</span> before unit-power normalization.
+            <b>Ring-APSK</b> places symmetric concentric rings with radii <span class="formula-inline">rₖ ∝ (k/K)^γ</span> (classic textbook geometry).
+            Under <span class="formula-inline">E[|X|²] = 1</span>, constant-modulus PSK achieves <span class="formula-inline">Var(|X|²) = 0, κ = 1</span>; circular complex Gaussian satisfies <span class="formula-inline">Var(|X|²) = 1, κ = 2</span> and capacity <span class="formula-inline">log₂(1 + SNR)</span>.
+          </p>
+        </div>
+        <div>
+          <h4 data-i18n="notePrivacyTitle">Privacy &amp; CSV Format</h4>
+          <p data-i18n="notePrivacyBody">
+            All computations run strictly inside your browser—uploaded CSV files never leave your machine. Accepted format: <code>re, im</code> or <code>re, im, prob</code> per line (optional header row, up to 512 points).
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <footer class="footer-line">
+      <span data-i18n="footerLeft">Open-source educational &amp; research tool · MIT License · Classical textbook families only</span>
+      <span id="computeMeta">—</span>
+    </footer>
+  </div>
+
+  <!-- Export modal -->
+  <div class="modal-backdrop hidden" id="exportModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="modalTitle">Export</h3>
+        <button class="btn btn-sm" id="btnModalClose" type="button" data-i18n="btnClose">Close</button>
+      </div>
+      <pre class="modal-code" id="modalCode"></pre>
+      <div class="modal-foot">
+        <button class="btn" id="btnModalDownload" type="button" data-i18n="btnDownload">Download</button>
+        <button class="btn btn-primary" id="btnModalCopy" type="button" data-i18n="btnCopy">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="math.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
