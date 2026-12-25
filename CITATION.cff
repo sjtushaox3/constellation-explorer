@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+title: "Constellation & Tradeoff Lab"
+message: "If you use this interactive tool or the ITW'26 APSK preset in teaching or research, please cite the paper below."
+type: software
+authors:
+  - given-names: Yujie
+    family-names: Shao
+repository-code: "https://github.com/sjtushaox3/constellation-lab"
+url: "https://sjtushaox3.github.io/constellation-lab/"
+license: MIT
+keywords:
+  - constellation shaping
+  - information theory
+  - APSK
+  - QAM
+  - probabilistic shaping
+  - ISAC
+  - visualization
+preferred-citation:
+  type: conference-paper
+  title: "Design of APSK Constellations Approaching the Communication-Sensing Pareto Boundary for ISAC"
+  authors:
+    - given-names: Yujie
+      family-names: Shao
+    - given-names: Min
+      family-names: Qiu
+    - given-names: Ming-Chun
+      family-names: Lee
+    - given-names: Yu-Chih
+      family-names: Huang
+    - given-names: Jinhong
+      family-names: Yuan
+  collection-title: "2026 IEEE Information Theory Workshop (ITW)"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2605.25047"
+  url: "https://arxiv.org/abs/2605.25047"
